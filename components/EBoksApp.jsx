@@ -301,6 +301,5 @@ export default function EBoksApp() {
         ))}
       </nav>
     </div>
-    </>
   );
 }
