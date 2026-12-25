@@ -113,8 +113,8 @@ export default function EBoksApp() {
   const displayName = profileName.trim() || USER;
 
   return (
-  <>
-    {stage === 'welcome' && <Welcome onLogin={login} />}
+    <div className={'app' + (sheetOpen ? ' sheet-open' : '')}>
+      {stage === 'welcome' && <Welcome onLogin={login} />}
     {stage === 'auth' && <div className="authblack" aria-label="Face ID" />}
 
     <div className="viewport">
@@ -344,6 +344,6 @@ export default function EBoksApp() {
           </button>
         ))}
       </nav>
-    </>
+    </div>
   );
 }
