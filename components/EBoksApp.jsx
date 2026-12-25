@@ -344,7 +344,6 @@ export default function EBoksApp() {
           </button>
         ))}
       </nav>
-    </div>
     </>
   );
 }
