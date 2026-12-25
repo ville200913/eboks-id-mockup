@@ -43,6 +43,9 @@ export default function EBoksApp() {
   const [openId, setOpenId] = useState(null);
   const [walletKind, setWalletKind] = useState('id');
   const [qrTick, setQrTick] = useState(0);
+  const [profileName, setProfileName] = useState(USER);
+  const [profilePhoto, setProfilePhoto] = useState('');
+  const [profileMessage, setProfileMessage] = useState('');
 
   useEffect(() => {
     if ('serviceWorker' in navigator) {
@@ -52,6 +55,13 @@ export default function EBoksApp() {
     const h = window.location.hash;
     if (h === '#open') setStage('app');
     if (h === '#id' || h === '#age') { setStage('app'); setWalletKind(h.slice(1)); setScreen('walletcard'); }
+  }, []);
+
+  useEffect(() => {
+    try {
+      setProfileName(localStorage.getItem('eboks-mock-profile-name') || USER);
+      setProfilePhoto(localStorage.getItem('eboks-mock-profile-photo') || '');
+    } catch {}
   }, []);
 
   // Login: sort skærm, telefonens rigtige Face ID (WebAuthn) kører, derefter Hjem.
@@ -74,9 +84,33 @@ export default function EBoksApp() {
   const openMail = (id) => { setMailRead((r) => ({ ...r, [id]: true })); setOpenId(id); go('message'); };
   const openWallet = (kind) => { setWalletKind(kind); go('walletcard'); };
 
+  function chooseProfilePhoto(event) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith('image/')) { setProfileMessage('Vælg en billedfil.'); return; }
+    if (file.size > 2 * 1024 * 1024) { setProfileMessage('Billedet skal være under 2 MB.'); return; }
+    const reader = new FileReader();
+    reader.onload = () => { setProfilePhoto(String(reader.result || '')); setProfileMessage('Billede valgt. Tryk Gem profil.'); };
+    reader.readAsDataURL(file);
+  }
+
+  function saveProfile() {
+    try {
+      const savedName = profileName.trim() || USER;
+      localStorage.setItem('eboks-mock-profile-name', savedName);
+      if (profilePhoto) localStorage.setItem('eboks-mock-profile-photo', profilePhoto);
+      else localStorage.removeItem('eboks-mock-profile-photo');
+      setProfileName(savedName);
+      setProfileMessage('Profilen er gemt på denne enhed.');
+    } catch {
+      setProfileMessage('Kunne ikke gemme profilen. Prøv et mindre billede.');
+    }
+  }
+
   const sheetOpen = SHEETS.includes(screen);
   const msg = MAIL.find((x) => x.id === openId);
   const isAge = walletKind === 'age';
+  const displayName = profileName.trim() || USER;
 
   return (
   <>
@@ -139,7 +173,7 @@ export default function EBoksApp() {
         {/* POST */}
         <section className={'screen' + (screen === 'mail' ? ' is-active' : '')}>
           <header className="nav nav--mail">
-            <button className="profpick">{USER} <span className="profpick__chev">▾</span></button>
+            <button className="profpick">{displayName} <span className="profpick__chev">▾</span></button>
             <span className="nav__side nav__side--r">
               <button className="iconbtn" aria-label="Ny"><svg viewBox="0 0 24 24" width="21" height="21"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="m4 20 4-1 10-10-3-3L5 16l-1 4Zm11-14 3 3" /></svg></button>
               <button className="iconbtn" aria-label="Mapper"><svg viewBox="0 0 24 24" width="21" height="21"><path fill="none" stroke="currentColor" strokeWidth="1.7" d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7Z" /></svg></button>
@@ -211,9 +245,19 @@ export default function EBoksApp() {
 
         {/* PROFIL */}
         <section className={'screen' + (screen === 'profile' ? ' is-active' : '')}>
-          <header className="nav"><span className="nav__side" /><h1 className="nav__title">{USER}</h1><span className="nav__side nav__side--r"><button className="pill" onClick={() => alert('Mockup til skoleprojekt – intet rigtigt login at logge af.')}>Log af</button></span></header>
+          <header className="nav"><span className="nav__side" /><h1 className="nav__title">{displayName}</h1><span className="nav__side nav__side--r"><button className="pill" onClick={() => alert('Mockup til skoleprojekt – intet rigtigt login at logge af.')}>Log af</button></span></header>
           <div className="scroll">
             <h2 className="grouphead">Profiler</h2>
+            <div className="profile-edit">
+              <div className="profile-edit__top">
+                <div className="profile-edit__avatar">{profilePhoto ? <img src={profilePhoto} alt="Profilbillede" /> : <Person />}</div>
+                <div className="profile-edit__photo-copy"><strong>Profilbillede</strong><span>Vælg et billede fra din telefon</span><label className="profile-edit__choose" htmlFor="profile-photo">Vælg billede</label><input id="profile-photo" type="file" accept="image/*" onChange={chooseProfilePhoto} /></div>
+              </div>
+              <label className="profile-edit__label" htmlFor="profile-name">Navn</label>
+              <input id="profile-name" className="profile-edit__input" type="text" value={profileName} maxLength={60} onChange={(event) => setProfileName(event.target.value)} />
+              <button className="btn btn--red btn--wide profile-edit__save" onClick={saveProfile}>Gem profil</button>
+              {profileMessage && <p className="profile-edit__status" role="status">{profileMessage}</p>}
+            </div>
             <div className="profblock">
               <div className="profblock__head"><div><div className="profblock__title">Post fra private virksomheder</div><div className="profblock__sub">Dine profiloplysninger</div></div></div>
               <ul className="rowlist rowlist--flat"><li className="row"><span>Navn, e-mail, mobilnummer</span><Chev /></li><li className="row"><span>Notifikationer</span><Chev /></li></ul>
@@ -248,8 +292,8 @@ export default function EBoksApp() {
               <HoloCard variant={isAge ? 'age' : 'id'} big className="wcbig" onClick={() => go('share')}>
                 <div className="bigcard__top"><span className="ewallet__logo" style={{ fontSize: 17 }}><span className="ewallet__box" style={{ width: 22, height: 22, fontSize: 15 }}>e</span>Boks</span></div>
                 <div className="bigcard__kind">{isAge ? 'ALDERSBEVIS' : 'E-BOKS ID'}</div>
-                <div className="bigcard__body"><span className="bigcard__photo"><Person /></span>
-                  <div><div className="bigcard__name">{USER}</div><div className="bigcard__sub">{isAge ? 'Aldersbevis' : 'e-Boks ID'}</div></div>
+                <div className="bigcard__body"><span className="bigcard__photo">{profilePhoto ? <img src={profilePhoto} alt="Profilbillede" /> : <Person />}</span>
+                  <div><div className="bigcard__name">{displayName}</div><div className="bigcard__sub">{isAge ? 'Aldersbevis' : 'e-Boks ID'}</div></div>
                   {isAge && <span className="bigcard__age">{AGE}</span>}
                 </div>
               </HoloCard>
@@ -268,7 +312,7 @@ export default function EBoksApp() {
         <section className={'screen screen--sheet' + (screen === 'share' ? ' is-active' : '')}>
           <header className="nav nav--sheet"><span className="nav__side"><button className="nav__back" onClick={() => go('walletcard')}><svg viewBox="0 0 24 24" width="24" height="24"><path fill="currentColor" d="M15.4 7.4 14 6l-6 6 6 6 1.4-1.4L10.8 12z" /></svg></button></span><h1 className="nav__title">Del dine oplysninger</h1><span className="nav__side nav__side--r" /></header>
           <div className="scroll">
-            <div className="sharecard"><span className="sharecard__photo"><Person /></span><div className="sharecard__name">{USER}</div><div className="sharecard__sub">{isAge ? 'Aldersbevis · ' + AGE : 'e-Boks ID'}</div></div>
+            <div className="sharecard"><span className="sharecard__photo">{profilePhoto ? <img src={profilePhoto} alt="Profilbillede" /> : <Person />}</span><div className="sharecard__name">{displayName}</div><div className="sharecard__sub">{isAge ? 'Aldersbevis · ' + AGE : 'e-Boks ID'}</div></div>
             <div className="sharesel">Vælg, hvad du vil dele<Chev /></div>
             <p className="sharenote">{SHARENOTE}</p>
             <div className="scroll__pad" />
@@ -300,6 +344,7 @@ export default function EBoksApp() {
           </button>
         ))}
       </nav>
+    </div>
     </>
   );
 }
