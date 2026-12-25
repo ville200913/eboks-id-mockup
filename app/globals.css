@@ -305,3 +305,21 @@ button{font-family:inherit;}
 
 /* Face ID: helt sort skærm mens den rigtige biometri kører */
 .authblack{position:absolute;inset:0;z-index:100;background:#000;}
+
+
+/* Profilredigering på enheden */
+.profile-edit{margin:0 0 18px;padding:16px;background:var(--surface);border:1px solid var(--line);border-radius:16px;}
+.profile-edit__top{display:flex;align-items:center;gap:14px;margin-bottom:16px;}
+.profile-edit__avatar{width:62px;height:76px;flex:none;overflow:hidden;border-radius:10px;background:var(--surface-3);display:grid;place-items:center;}
+.profile-edit__avatar svg{width:38px;height:38px;fill:var(--text-2);}
+.profile-edit__avatar img,.bigcard__photo img,.sharecard__photo img{width:100%;height:100%;object-fit:cover;border-radius:inherit;}
+.profile-edit__photo-copy{display:flex;flex-direction:column;align-items:flex-start;gap:4px;}
+.profile-edit__photo-copy strong{font-size:15px;}
+.profile-edit__photo-copy span{font-size:12px;color:var(--text-2);}
+.profile-edit__choose{margin-top:5px;padding:8px 11px;border:1px solid var(--line);border-radius:9px;color:var(--text);font-size:13px;font-weight:600;cursor:pointer;}
+#profile-photo{display:none;}
+.profile-edit__label{display:block;margin:0 0 7px;font-size:13px;color:var(--text-2);}
+.profile-edit__input{width:100%;height:44px;padding:0 12px;border:1px solid var(--line);border-radius:10px;background:var(--surface-2);color:var(--text);font:inherit;outline:none;}
+.profile-edit__input:focus{border-color:var(--accent);}
+.profile-edit__save{margin-top:12px;}
+.profile-edit__status{margin:9px 0 0;font-size:12px;color:var(--text-2);}
